@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gross Anatomy Practical Exam</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1e2228;
+      --text: #f1f3f5;
+      --muted: #adb5bd;
+      --accent: #339af0;
+      --danger: #fa5252;
+      --success: #40c057;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 900px;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1, h2 { margin-top: 0; }
+    .setup-grid {
+      display: grid;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .file-box {
+      background: #262b33;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px dashed #495057;
+    }
+    .file-box label { display: block; font-weight: 600; margin-bottom: 8px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.secondary { background: #495057; }
+    .hidden { display: none !important; }
+
+    /* Exam Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #343a40;
+    }
+    .timer {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #2b3038;
+    }
+    .timer.warning { color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    /* Layered Image Stage */
+    .image-stage {
+      width: 100%;
+      height: 480px;
+      background: #0d0f12;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .layer-wrapper {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .layer-wrapper img.base-img {
+      display: block;
+      max-width: 100%;
+      max-height: 480px;
+      width: auto;
+      height: auto;
+    }
+    .layer-wrapper img.mask-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 1;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.75);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    /* Controls */
+    .answer-row {
+      display: flex;
+      gap: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #495057;
+      background: #14171a;
+      color: #fff;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    /* Review Screen */
+    .result-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      background: #262b33;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .thumb-wrapper {
+      position: relative;
+      width: 160px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #0d0f12;
+    }
+    .thumb-wrapper img.base-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .thumb-wrapper img.mask-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .correct { color: var(--success); font-weight: 700; }
+    .incorrect { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. SETUP SCREEN -->
+  <div id="setup-screen">
+    <h1>Gross Anatomy Practical Exam</h1>
+    <p id="setup-desc" style="color: var(--muted);">
+      Checking for <code>specimen.csv</code> and <code>image_slice/easy/</code>...
+    </p>
+
+    <div id="manual-upload-grid" class="setup-grid hidden">
+      <div class="file-box">
+        <label for="csv-input">1. Select <code>specimen.csv</code></label>
+        <input type="file" id="csv-input" accept=".csv" />
+      </div>
+
+      <div class="file-box">
+        <label for="folder-input">2. Select <code>image_slice/easy/</code> folder</label>
+        <input type="file" id="folder-input" webkitdirectory directory multiple />
+        <div id="folder-status" style="margin-top: 8px; font-size: 13px; color: var(--muted);"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center; margin-top: 16px;">
+      <button id="start-btn" disabled>Loading...</button>
+      <label style="font-size: 14px; color: var(--muted); cursor: pointer;">
+        <input type="checkbox" id="shuffle-toggle" /> Shuffle stations
+      </label>
+    </div>
+  </div>
+
+  <!-- 2. EXAM SCREEN -->
+  <div id="exam-screen" class="hidden">
+    <div class="header">
+      <div>
+        <span style="color: var(--muted);">Station</span>
+        <h2 id="station-title" style="margin: 0;">1 / 10</h2>
+      </div>
+      <div id="timer-display" class="timer">00:30</div>
+    </div>
+
+    <div class="image-stage">
+      <span class="badge" id="image-label">Station 1</span>
+      <div class="layer-wrapper">
+        <img id="base-img" class="base-img" src="" alt="Reference anatomy" />
+        <img id="mask-img" class="mask-overlay" src="" alt="Question mask" />
+      </div>
+    </div>
+
+    <div class="answer-row">
+      <input type="text" id="user-answer" placeholder="Type anatomical structure and press Enter..." autocomplete="off" />
+      <button id="next-btn">Next Station &rarr;</button>
+    </div>
+  </div>
+
+  <!-- 3. REVIEW SCREEN -->
+  <div id="review-screen" class="hidden">
+    <div class="header">
+      <h2>Exam Complete — Review Key</h2>
+      <button onclick="location.reload()" class="secondary">Restart</button>
+    </div>
+    <p style="color: var(--muted); margin-bottom: 16px;">
+      Mask layer is hidden to reveal the reference answer. <strong>Click any image</strong> to toggle the mask layer on/off.
+    </p>
+    <div id="results-list"></div>
+  </div>
+</div>
+
+<script>
+  const CSV_PATH = 'specimen.csv';
+  const IMAGE_DIR = 'image_slice/easy/';
+  const STATION_SECONDS = 30;
+
+  let questions = [];
+  let fileMap = new Map();
+  let csvRows = [];
+  let currentIdx = 0;
+  let timeLeft = STATION_SECONDS;
+  let timerInterval = null;
+  let userResponses = [];
+
+  const csvInput = document.getElementById('csv-input');
+  const folderInput = document.getElementById('folder-input');
+  const startBtn = document.getElementById('start-btn');
+  const folderStatus = document.getElementById('folder-status');
+  const setupDesc = document.getElementById('setup-desc');
+  const manualGrid = document.getElementById('manual-upload-grid');
+
+  function parseCSV(text) {
+    const cleanText = text.replace(/\r/g, '');
+    const lines = cleanText.trim().split('\n');
+    const rows = [];
+    for (let i = 0; i < lines.length; i++) {
+      const cols = lines[i].split(',');
+      const clean = [];
+      for (let j = 0; j < cols.length; j++) {
+        clean.push(cols[j].replace(/^"|"$/g, '').trim());
+      }
+      if (i === 0 && clean[0].toLowerCase() === 'index') continue;
+      if (clean[0]) {
+        rows.push({
+          index: clean[0],
+          answer: clean[1] || '',
+          maskFile: clean[2] || (clean[0] + '_part.png')
+        });
+      }
+    }
+    return rows;
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    fetch(CSV_PATH)
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(text) {
+        csvRows = parseCSV(text);
+        questions = csvRows.map(function(row) {
+          return {
+            index: row.index,
+            answer: row.answer,
+            baseUrl: IMAGE_DIR + row.index + '.png',
+            maskUrl: IMAGE_DIR + row.maskFile
+          };
+        });
+        setupDesc.textContent = 'Auto-loaded ' + questions.length + ' stations from specimen.csv and image_slice/easy/.';
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start Exam (' + questions.length + ' Stations)';
+      })
+      .catch(function() {
+        setupDesc.textContent = 'Opened directly from disk — please select specimen.csv and your image_slice/easy/ folder below:';
+        manualGrid.classList.remove('hidden');
+        startBtn.textContent = 'Select Files to Start';
+      });
+  });
+
+  csvInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      csvRows = parseCSV(ev.target.result);
+      checkManualReady();
+    };
+    reader.readAsText(file);
+  });
+
+  folderInput.addEventListener('change', function(e) {
+    fileMap.clear();
+    const files = Array.from(e.target.files);
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      fileMap.set(file.name.toLowerCase(), URL.createObjectURL(file));
+    }
+    folderStatus.textContent = 'Loaded ' + fileMap.size + ' files from folder.';
+    checkManualReady();
+  });
+
+  function findUploadedUrl(baseName) {
+    const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+    for (let i = 0; i < exts.length; i++) {
+      const key = (baseName + exts[i]).toLowerCase();
+      if (fileMap.has(key)) {
+        return fileMap.get(key);
+      }
+    }
+    return '';
+  }
+
+  function checkManualReady() {
+    if (csvRows.length > 0 && fileMap.size > 0) {
+      questions = csvRows.map(function(row) {
+        return {
+          index: row.index,
+          answer: row.answer,
+          baseUrl: findUploadedUrl(row.index),
+          maskUrl: fileMap.get(row.maskFile.toLowerCase()) || ''
+        };
+      });
+      startBtn.disabled = false;
+      startBtn.textContent = 'Start Exam (' + questions.length + ' Stations)';
+    }
+  }
+
+    function renderTransparentMask(maskSrc, imgElement, hideInitially) {
+    if (!maskSrc) {
+      imgElement.src = '';
+      imgElement.classList.add('hidden');
+      return;
+    }
+    imgElement.src = maskSrc;
+    if (hideInitially) {
+      imgElement.classList.add('hidden');
+    } else {
+      imgElement.classList.remove('hidden');
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    if (document.getElementById('shuffle-toggle').checked) {
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = questions[i];
+        questions[i] = questions[j];
+        questions[j] = temp;
+      }
+    }
+    document.getElementById('setup-screen').classList.add('hidden');
+    document.getElementById('exam-screen').classList.remove('hidden');
+    loadStation(0);
+  });
+
+  function loadStation(idx) {
+    if (idx >= questions.length) {
+      finishExam();
+      return;
+    }
+    currentIdx = idx;
+    const q = questions[idx];
+
+    document.getElementById('station-title').textContent =
+      'Station ' + (idx + 1) + ' of ' + questions.length + ' (ID: ' + q.index + ')';
+    document.getElementById('image-label').textContent = 'Specimen #' + q.index;
+
+    const baseImg = document.getElementById('base-img');
+    const maskImg = document.getElementById('mask-img');
+
+    baseImg.src = q.baseUrl;
+    renderTransparentMask(q.maskUrl, maskImg, false);
+
+    const input = document.getElementById('user-answer');
+    input.value = '';
+    input.focus();
+
+    startTimer();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    timeLeft = STATION_SECONDS;
+    updateTimerUI();
+
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        recordAndAdvance();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const el = document.getElementById('timer-display');
+    const sec = String(timeLeft).padStart(2, '0');
+    el.textContent = '00:' + sec;
+    el.classList.toggle('warning', timeLeft <= 5);
+  }
+
+  function recordAndAdvance() {
+    clearInterval(timerInterval);
+    const val = document.getElementById('user-answer').value.trim();
+    const currentQ = questions[currentIdx];
+    userResponses.push({
+      index: currentQ.index,
+      answer: currentQ.answer,
+      baseUrl: currentQ.baseUrl,
+      maskUrl: currentQ.maskUrl,
+      userAnswer: val
+    });
+    loadStation(currentIdx + 1);
+  }
+
+  document.getElementById('next-btn').addEventListener('click', recordAndAdvance);
+  document.getElementById('user-answer').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') recordAndAdvance();
+  });
+
+  function finishExam() {
+    clearInterval(timerInterval);
+    document.getElementById('exam-screen').classList.add('hidden');
+    document.getElementById('review-screen').classList.remove('hidden');
+
+    const list = document.getElementById('results-list');
+    list.textContent = '';
+
+    for (let i = 0; i < userResponses.length; i++) {
+      const item = userResponses[i];
+      const isMatch = item.userAnswer.toLowerCase() === item.answer.toLowerCase();
+
+      const div = document.createElement('div');
+      div.className = 'result-item';
+
+      const thumbWrapper = document.createElement('div');
+      thumbWrapper.className = 'thumb-wrapper';
+      thumbWrapper.title = 'Click to toggle mask overlay';
+
+      const baseImg = document.createElement('img');
+      baseImg.className = 'base-img';
+      baseImg.src = item.baseUrl;
+
+      const maskImg = document.createElement('img');
+      maskImg.className = 'mask-overlay hidden';
+      renderTransparentMask(item.maskUrl, maskImg, true);
+
+      thumbWrapper.appendChild(baseImg);
+      thumbWrapper.appendChild(maskImg);
+
+      if (item.maskUrl) {
+        thumbWrapper.onclick = function() {
+          maskImg.classList.toggle('hidden');
+        };
+      }
+
+      const info = document.createElement('div');
+
+      const headerLine = document.createElement('div');
+      headerLine.style.fontSize = '13px';
+      headerLine.style.color = 'var(--muted)';
+      headerLine.textContent = 'Station ' + (i + 1) + ' (Specimen #' + item.index + ')';
+
+      const correctLine = document.createElement('div');
+      correctLine.style.margin = '4px 0';
+      const correctLabel = document.createElement('strong');
+      correctLabel.textContent = 'Correct Answer: ';
+      const correctVal = document.createElement('span');
+      correctVal.className = 'correct';
+      correctVal.textContent = item.answer || '(None in CSV)';
+      correctLine.appendChild(correctLabel);
+      correctLine.appendChild(correctVal);
+
+      const userLine = document.createElement('div');
+      const userLabel = document.createElement('strong');
+      userLabel.textContent = 'Your Answer: ';
+      const userVal = document.createElement('span');
+      userVal.className = isMatch ? 'correct' : 'incorrect';
+      userVal.textContent = item.userAnswer || '(Blank)';
+      userLine.appendChild(userLabel);
+      userLine.appendChild(userVal);
+
+      info.appendChild(headerLine);
+      info.appendChild(correctLine);
+      info.appendChild(userLine);
+
+      div.appendChild(thumbWrapper);
+      div.appendChild(info);
+      list.appendChild(div);
+    }
+  }
+</script>
+</body>
+</html>
