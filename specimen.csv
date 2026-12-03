@@ -1,0 +1,85 @@
+index,answer,mask_file
+004,temperolis,004_temperolis.png
+005,temperoalis,005_temperoalis.png
+006,temporalis,006_temporalis.png
+007,levator labii superioris,007_levator_labii_superioris.png
+007,superficial temporal vessel,007_superficial_temporal_vessel.png
+007,temporalis,007_temporalis.png
+007,zygomatic major,007_zygomatic_major.png
+008,buccinator,008_buccinator.png
+008,internal carotid atery,008_internal_carotid_atery.png
+008,internal jugular vein,008_internal_jugular_vein.png
+008,levator anguli ois,008_levator_anguli_ois.png
+008,masseter,008_masseter.png
+008,orbicularis oris,008_orbicularis_oris.png
+008,temporalis,008_temporalis.png
+009,internal carotid artery,009_internal_carotid_artery.png
+009,internal jugular vein1,009_internal_jugular_vein1.png
+009,masseter,009_masseter.png
+009,parotid gland,009_parotid_gland.png
+010,internal carotid artery,010_internal_carotid_artery.png
+010,internal jugular vein,010_internal_jugular_vein.png
+010,masseter,010_masseter.png
+010,mylohyoid,010_mylohyoid.png
+010,parotid gland,010_parotid_gland.png
+010,sstylohyoid,010_sstylohyoid.png
+011,digastric,011_digastric.png
+011,external carotid artery,011_external_carotid_artery.png
+011,internal carotid artery,011_internal_carotid_artery.png
+011,internal jugular vein,011_internal_jugular_vein.png
+011,mylohyoid,011_mylohyoid.png
+011,sternocleidomastoid,011_sternocleidomastoid.png
+012,common carotid artery,012_common_carotid_artery.png
+012,external jugular vein,012_external_jugular_vein.png
+012,internal jugular vein,012_internal_jugular_vein.png
+012,platysma,012_platysma.png
+012,sternocleidomastoid,012_sternocleidomastoid.png
+012,sternohyoid,012_sternohyoid.png
+012,superior thyroid artery,012_superior_thyroid_artery.png
+012,thyrohyoid,012_thyrohyoid.png
+012,thyroid cartilage,012_thyroid_cartilage.png
+013,common carotid artery,013_common_carotid_artery.png
+013,cricoid cartilage,013_cricoid_cartilage.png
+013,cricothyroid,013_cricothyroid.png
+013,external jugular vein,013_external_jugular_vein.png
+013,internal jugular vein,013_internal_jugular_vein.png
+013,omohyoid,013_omohyoid.png
+013,platysma,013_platysma.png
+013,sternocleidomastoid,013_sternocleidomastoid.png
+013,sternohyoid,013_sternohyoid.png
+013,thyroid gland,013_thyroid_gland.png
+014,brachial plexus,014_brachial_plexus.png
+014,common carotid artery,014_common_carotid_artery.png
+014,esophagus,014_esophagus.png
+014,internal jugular vein,014_internal_jugular_vein.png
+014,levator scapulae,014_levator_scapulae.png
+014,omohyoid,014_omohyoid.png
+014,sternocleidomastoid,014_sternocleidomastoid.png
+014,sternothyoid,014_sternothyoid.png
+014,thyroid gland,014_thyroid_gland.png
+014,trachea,014_trachea.png
+015,anterior jugular vein,015_anterior_jugular_vein.png
+015,brachial plexus,015_brachial_plexus.png
+015,common carotid artery,015_common_carotid_artery.png
+015,esophagus,015_esophagus.png
+015,inferior thyroid vessel,015_inferior_thyroid_vessel.png
+015,internal jugular vein,015_internal_jugular_vein.png
+015,sternocleidomastoid,015_sternocleidomastoid.png
+015,sternohyoid,015_sternohyoid.png
+015,subclavian artery,015_subclavian_artery.png
+015,thyroid gland,015_thyroid_gland.png
+015,trachea,015_trachea.png
+016,brachial plexus,016_brachial_plexus.png
+016,cmoon carotid artery,016_cmoon_carotid_artery.png
+016,esophagus,016_esophagus.png
+016,sternocleidomastoid,016_sternocleidomastoid.png
+016,sternothyroid,016_sternothyroid.png
+016,trachea,016_trachea.png
+017,brachial plexus,017_brachial_plexus.png
+017,common carotid artery,017_common_carotid_artery.png
+017,esophagus,017_esophagus.png
+017,sternohyoid,017_sternohyoid.png
+017,subclavian artery,017_subclavian_artery.png
+017,trachea,017_trachea.png
+018,common carotid artery,018_common_carotid_artery.png
+018,subclavian artery,018_subclavian_artery.png
